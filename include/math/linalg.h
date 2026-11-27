@@ -51,7 +51,6 @@
 #include <iostream>
 #include <ranges>
 #include <string>
-#include <vector>
 
 template <size_t N> requires (N >= 1)
 class Vec
@@ -211,13 +210,11 @@ VecType lerp(const VecType& start, const VecType& end, const double factor = 0.5
 template <size_t Rows, size_t Cols> requires (Rows >= 1 && Cols >= 1)
 class Mat {
     private:
-        //std::array<std::array<double, Cols>, Rows> data;
-        std::vector<std::vector<double>> data;
+        std::array<std::array<double, Cols>, Rows> m{};
 
     public:
-        Mat() {
-            data.resize(Rows, std::vector<double>(Cols, 0.0));
-        }
+        Mat() = default;
+        Mat(const std::array<std::array<double, Cols>, Rows>& values) : m(values) {}
 
         Mat(const std::vector<std::vector<double>>& values) {
             size_t rows = values.size();
