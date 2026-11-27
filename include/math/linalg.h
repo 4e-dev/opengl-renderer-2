@@ -209,6 +209,10 @@ VecType lerp(const VecType& start, const VecType& end, const double factor = 0.5
 // --------------------------------------------
 template <size_t Rows, size_t Cols> requires (Rows >= 1 && Cols >= 1)
 class Mat {
+template <size_t Rows, size_t Cols>
+    requires (Rows >= 1 && Cols >= 1)
+class Mat
+{
     private:
         std::array<std::array<double, Cols>, Rows> m{};
 
@@ -216,26 +220,12 @@ class Mat {
         Mat() = default;
         Mat(const std::array<std::array<double, Cols>, Rows>& values) : m(values) {}
 
-        Mat(const std::vector<std::vector<double>>& values) {
-            size_t rows = values.size();
-            size_t cols = values[0].size();
+        auto& operator[](const size_t i) { return m[i]; }
+        const auto& operator[](const size_t i) const { return m[i]; }
 
-            if (rows != Rows || cols != Cols) {
-                std::string message{};
-                message += "\nInitializer list is of incorrect size!\n";
-                message += std::format("Expected <{}, {}>\n", Rows, Cols);
-                message += std::format("Given <{}, {}>\n", rows, cols);
-                throw std::invalid_argument(message);
-            }
-            data = values;
-        }
-
-        auto& operator[](const size_t i) { return data[i]; }
-        const auto& operator[](const size_t i) const { return data[i]; }
-
-        static constexpr size_t nrows = Rows;
-        static constexpr size_t ncols = Cols;
-}; // Mat
+        const static size_t rows = Rows;
+        const static size_t cols = Cols;
+};
 
 template <size_t N>
 Mat<N, N> identity() {
