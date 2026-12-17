@@ -240,6 +240,12 @@ class Matrix
 
         const static size_t rows = Rows;
         const static size_t cols = Cols;
+
+        // mutable reference
+        auto& operator[](const size_t i) { return m[i]; }
+
+        // const reference
+        const auto& operator[](const size_t i) const { return m[i]; }
 };
 
 using Matrix3 = Matrix<3, 3>();
