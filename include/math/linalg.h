@@ -4,57 +4,85 @@
    or just letting the compiler do its thang.
    */
 #ifdef DO_NOT_DECLARE_INLINE
-#define STATIC_INLINE static
+    #define STATIC_INLINE static
 #else
-#define STATIC_INLINE static inline
+    #define STATIC_INLINE static inline
 #endif
 
 #include <array>
 #include <cmath>
 #include <iomanip>
 #include <iostream>
-#include <ranges>
 #include <string>
 
-template <size_t N> requires (N >= 1)
-class Vec
+template <size_t N>
+    requires (N >= 1)
+class Vector
 {
     private:
         std::array<double, N> v{};
 
     public:
-        Vec() = default;
-        Vec(const std::array<double, N> values) : v(values) {}
+        Vector() = default;
+        Vector(const std::array<double, N> values) : v(values) {}
 
-        double operator[](const size_t i) const { return v[i]; }
+        const static size_t dim = N;
+
+        // mutable reference
         double& operator[](const size_t i) { return v[i]; }
 
-        // TODO: need to test these
-        Vec& operator=(const Vec& other) { v = other; }
-        Vec operator=(const Vec other) const { v = other; }
+        // copy
+        double operator[](const size_t i) const { return v[i]; }
+
+        Vector& operator=(const Vector& other) { v = other; }
+        Vector operator=(const Vector other) const { v = other; }
 
         double x() const { return v[0]; }
         double y() const requires (N >= 2) { return v[1]; }
         double z() const requires (N >= 3) { return v[2]; }
         double w() const requires (N >= 4) { return v[3]; }
 
-        const static size_t dim = N;
+        double magnitude()
+        {
+            double mag{0.0};
+            for (size_t i{0}; i < N; ++i)
+            {
+                mag += pow(v[i], 2.0);
+            }
+            return sqrt(mag);
+        }
+
+        double length()
+        {
+            return magnitude();
+        }
+
+        Vector normal()
+        {
+            Vector normalized{};
+            for (size_t i{0}; i < N; ++i)
+            {
+                normalized[i] = v[i] / this->magnitude();
+            }
+            return normalized;
+        }
 };
 
-using Vec2 = Vec<2>();
-using Vec3 = Vec<3>();
-using Vec4 = Vec<4>();
+using Vector2 = Vector<2>();
+using Vector3 = Vector<3>();
+using Vector4 = Vector<4>();
 
 template <size_t N>
-std::ostream& operator<<(std::ostream& stream, const Vec<N>& vec)
+std::ostream& operator<<(std::ostream& stream, const Vector<N>& vec)
 {
     // always show some fixed number of decimal points
     stream << std::fixed << std::setprecision(2);
-    stream << "Vec<" << N << ">{ ";
+    stream << "Vector<" << N << ">{ ";
     for (size_t i{0}; i < vec.size(); ++i)
     {
         double val = vec[i];
-        if (i > 0) {
+        if (i > 0)
+        {
             stream << ", ";
         }
         stream << val;
@@ -64,92 +92,111 @@ std::ostream& operator<<(std::ostream& stream, const Vec<N>& vec)
 }
 
 template <size_t N>
-bool operator==(const Vec<N>& lhs, const Vec<N>& rhs)
+bool operator==(const Vector<N>& lhs, const Vector<N>& rhs)
 {
     for (size_t i{0}; i < N; ++i)
+    {
         if (lhs[i] != rhs[i])
+        {
             return false;
+        }
+    }
     return true;
 }
 
 template <size_t N>
-bool operator!=(const Vec<N>& lhs, const Vec<N>& rhs)
+bool operator!=(const Vector<N>& lhs, const Vector<N>& rhs)
 {
     return !(lhs == rhs);
 }
 
 template <size_t N>
-Vec<N> operator+(const Vec<N>& lhs, const Vec<N>& rhs)
+Vector<N> operator+(const Vector<N>& lhs, const Vector<N>& rhs)
 {
-    Vec<N> v{};
+    Vector<N> v{};
     for (size_t i{0}; i < N; ++i)
+    {
         v[i] = lhs[i] + rhs[i];
+    }
     return v;
 }
 
 template <size_t N>
-void operator+=(Vec<N>& lhs, const Vec<N>& rhs)
+void operator+=(Vector<N>& lhs, const Vector<N>& rhs)
 {
     for (size_t i{0}; i < N; ++i)
+    {
         lhs[i] += rhs[i];
+    }
 }
 
 template <size_t N>
-Vec<N> operator-(const Vec<N>& lhs, const Vec<N>& rhs)
+Vector<N> operator-(const Vector<N>& lhs, const Vector<N>& rhs)
 {
     return lhs + (rhs * -1);
 }
 
 template <size_t N>
-void operator-=(Vec<N>& lhs, Vec<N>& rhs)
+void operator-=(Vector<N>& lhs, Vector<N>& rhs)
 {
     for (size_t i{0}; i < N; ++i)
+    {
         lhs[i] -= rhs[i];
+    }
 }
 
 template <size_t N>
-Vec<N> operator*(const Vec<N>& v, const double scalar)
+Vector<N> operator*(const Vector<N>& v, const double scalar)
 {
-    Vec<N> res{};
+    Vector<N> res{};
     for (size_t i{0}; i < N; ++i)
+    {
         res[i] = v[i] * scalar;
+    }
     return res;
 }
 
 template <size_t N>
-Vec<N> operator*(const double scalar, const Vec<N>& v)
+Vector<N> operator*(const double scalar, const Vector<N>& v)
 {
     return v * scalar;
 }
 
 template<size_t N>
-Vec<N> operator*=(Vec<N>& v, const double scalar)
+Vector<N> operator*=(Vector<N>& v, const double scalar)
 {
     for (size_t i{0}; i < N; ++i)
+    {
         v[i] *= scalar;
+    }
 }
 
 template<size_t N>
-Vec<N> operator/(const Vec<N>& v, const double scalar)
+Vector<N> operator/(const Vector<N>& v, const double scalar)
 {
-    Vec<N> a{};
+    Vector<N> a{};
     for (size_t i{0}; i < N; ++i)
+    {
         a[i] = v[i] / scalar;
+    }
     return a;
 }
 
-template <typename VecType>
-double dot(const VecType& lhs, const VecType& rhs) {
+template <typename VectorType>
+double dot(const VectorType& lhs, const VectorType& rhs) {
     double v{0.0};
-    for (size_t i{0}; i < VecType::dim; ++i)
+    for (size_t i{0}; i < VectorType::dim; ++i)
+    {
         v += (lhs[i] * rhs[i]);
+    }
     return v;
 }
 
-template <typename VecType>
-double distance(const VecType& u, const VecType& v) {
+template <typename VectorType>
+double distance(const VectorType& u, const VectorType& v) {
     double d{0.0};
-    for (auto i : std::views::iota(0uz, VecType::dim)) {
+    for (size_t i{0}; i < VectorType::dim; ++i)
+    {
         d += pow((u[i] - v[i]), 2);
     }
     return sqrt(d);
@@ -160,78 +207,93 @@ double lerp(const double start, const double end, const double factor = 0.5) {
     return start + (end - start) * factor;
 }
 
-template <typename VecType>
-VecType lerp(const VecType& start, const VecType& end, const double factor = 0.5) {
-    VecType v{};
-    for (size_t i{0}; i < VecType::dim; ++i)
+template <typename VectorType>
+VectorType lerp(const VectorType& start, const VectorType& end, const double factor = 0.5) {
+    VectorType v{};
+    for (size_t i{0}; i < VectorType::dim; ++i)
+    {
         v[i] = lerp(start[i], end[i], factor);
+    }
     return v;
 }
 
-// --------------------------------------------
-// TODO: working on matrix and matrix operators
-// --------------------------------------------
-template <size_t Rows, size_t Cols> requires (Rows >= 1 && Cols >= 1)
-class Mat {
+STATIC_INLINE Vector<3> cross(const Vector<3>& lhs, const Vector<3>& rhs)
+{
+    Vector<3> v{{
+        lhs[1]*rhs[2] - lhs[2]*rhs[1],
+        lhs[2]*rhs[0] - lhs[0]*rhs[2],
+        lhs[0]*rhs[1] - lhs[1]*rhs[0]
+    }};
+    return v;
+}
+
 template <size_t Rows, size_t Cols>
     requires (Rows >= 1 && Cols >= 1)
-class Mat
+class Matrix
 {
     private:
         std::array<std::array<double, Cols>, Rows> m{};
 
     public:
-        Mat() = default;
-        Mat(const std::array<std::array<double, Cols>, Rows>& values) : m(values) {}
-
-        auto& operator[](const size_t i) { return m[i]; }
-        const auto& operator[](const size_t i) const { return m[i]; }
+        Matrix() = default;
+        Matrix(const std::array<std::array<double, Cols>, Rows>& values) : m(values) {}
 
         const static size_t rows = Rows;
         const static size_t cols = Cols;
 };
 
+using Matrix3 = Matrix<3, 3>();
+using Matrix4 = Matrix<4, 4>();
+
 template <size_t N>
-Mat<N, N> identity() {
-    Mat<N, N> mat{};
-    for (auto i : std::views::iota(0uz, N)) {
+Matrix<N, N> identity()
+{
+    Matrix<N, N> mat{};
+    for (size_t i{0}; i < N; ++i)
+    {
         mat[i][i] = 1.0;
     }
     return mat;
 }
 
 template <size_t Rows, size_t Cols>
-std::ostream& operator<<(std::ostream& stream, const Mat<Rows, Cols>& matrix) {
-    // always show some decimal points
+std::ostream& operator<<(std::ostream& stream, const Matrix<Rows, Cols>& matrix)
+{
     stream << std::fixed << std::setprecision(2);
-
-    stream << "Mat<" << Rows << ", " << Cols << "> = \n";
-
-    for (auto i : std::views::iota(0uz, Rows)) {
-        std::pair<std::string, std::string> brackets{};
-
-        if (i == 0)
+    stream << "Matrix<" << Rows << ", " << Cols << "> = \n";
+    for (size_t row{0}; row < Rows; ++row)
+    {
+        // determine bracket types
+        std::pair<std::string, std::string> brackets = {"⎢", "⎢"};
+        if (row == 0)
+        {
             brackets = {"⎡", "⎤"};
-        else if (i == Rows-1)
+        }
+        else if (row == Rows-1)
+        {
             brackets = {"⎣", "⎦"};
-        else
-            brackets = {"⎢", "⎢"};
-
+        }
+        // wrap around in brackets
         stream << brackets.first << " ";
-        for (auto j : std::views::iota(0uz, Cols)) {
-            stream << matrix[i][j] << " ";
+        for (size_t col{0}; col < Cols; ++col)
+        {
+            // print the value
+            stream << matrix[row][col] << " ";
         }
         stream << brackets.second << '\n';
     }
-
     return stream;
 }
 
 template<size_t Rows, size_t Cols>
-bool operator==(const Mat<Rows, Cols>& lhs, const Mat<Rows, Cols>& rhs) {
-    for (auto i : std::views::iota(0uz, Rows)) {
-        for (auto j : std::views::iota(0uz, Cols)) {
-            if (lhs[i][j] != rhs[i][j]) {
+bool operator==(const Matrix<Rows, Cols>& lhs, const Matrix<Rows, Cols>& rhs)
+{
+    for (size_t row{0}; row < Rows; ++row)
+    {
+        for (size_t col{0}; col < Cols; ++col)
+        {
+            if (lhs[row][col] != rhs[row][col])
+            {
                 return false;
             }
         }
@@ -240,149 +302,183 @@ bool operator==(const Mat<Rows, Cols>& lhs, const Mat<Rows, Cols>& rhs) {
 }
 
 template<size_t Rows, size_t Cols>
-bool operator!=(const Mat<Rows, Cols>& lhs, const Mat<Rows, Cols>& rhs) {
+bool operator!=(const Matrix<Rows, Cols>& lhs, const Matrix<Rows, Cols>& rhs)
+{
     return !(lhs == rhs);
 }
 
-// NOTE: matrices must be equal dimension for addition and subtraction operations
 template<size_t Rows, size_t Cols>
-Mat<Rows, Cols> operator+(const Mat<Rows, Cols>& lhs, const Mat<Rows, Cols>& rhs) {
-    Mat<Rows, Cols> result{};
-
-    for (auto i : std::views::iota(0uz, Rows)) {
-        for (auto j : std::views::iota(0uz, Cols)) {
-            result[i][j] = lhs[i][j] + rhs[i][j];
+Matrix<Rows, Cols> operator+(const Matrix<Rows, Cols>& lhs, const Matrix<Rows, Cols>& rhs)
+{
+    Matrix<Rows, Cols> m{};
+    for (size_t row{0}; row < Rows; ++row)
+    {
+        for (size_t col{0}; col < Cols; ++col)
+        {
+            m[row][col] = lhs[row][col] + rhs[row][col];
         }
     }
-
-    return result;
+    return m;
 }
 
 template<size_t Rows, size_t Cols>
-void operator+=(Mat<Rows, Cols>& lhs, const Mat<Rows, Cols>& rhs) {
-    for (auto i : std::views::iota(0uz, Rows)) {
-        for (auto j : std::views::iota(0uz, Cols)) {
-            lhs[i][j] += rhs[i][j];
-        }
-    }
-}
-
-template<size_t Rows, size_t Cols>
-Mat<Rows, Cols> operator-(const Mat<Rows, Cols>& lhs, const Mat<Rows, Cols>& rhs) {
-    Mat<Rows, Cols> result{};
-
-    for (auto i : std::views::iota(0uz, Rows)) {
-        for (auto j : std::views::iota(0uz, Cols)) {
-            result[i][j] = lhs[i][j] - rhs[i][j];
-        }
-    }
-
-    return result;
-}
-
-template<size_t Rows, size_t Cols>
-void operator-=(Mat<Rows, Cols>& lhs, const Mat<Rows, Cols>& rhs) {
-    for (auto i : std::views::iota(0uz, Rows)) {
-        for (auto j : std::views::iota(0uz, Cols)) {
-            lhs[i][j] -= rhs[i][j];
+void operator+=(Matrix<Rows, Cols>& lhs, const Matrix<Rows, Cols>& rhs)
+{
+    for (size_t row{0}; row < Rows; ++row)
+    {
+        for (size_t col{0}; col < Cols; ++col)
+        {
+            lhs[row][col] += rhs[row][col];
         }
     }
 }
 
 template<size_t Rows, size_t Cols>
-Mat<Rows, Cols> operator*(const Mat<Rows, Cols>& mat, const double scalar) {
-    Mat<Rows, Cols> scaled{};
-    for (auto i : std::views::iota(0uz, Rows)) {
-        for (auto j : std::views::iota(0uz, Cols)) {
-            scaled[i][j] = mat[i][j] * scalar;
+Matrix<Rows, Cols> operator-(const Matrix<Rows, Cols>& lhs, const Matrix<Rows, Cols>& rhs)
+{
+    Matrix<Rows, Cols> m{};
+    for (size_t row{0}; row < Rows; ++row)
+    {
+        for (size_t col{0}; col < Cols; ++col)
+        {
+            m[row][col] = lhs[row][col] - rhs[row][col];
         }
     }
-    return scaled;
+    return m;
 }
 
 template<size_t Rows, size_t Cols>
-Mat<Rows, Cols> operator*(const double scalar, const Mat<Rows, Cols>& mat) {
+void operator-=(Matrix<Rows, Cols>& lhs, const Matrix<Rows, Cols>& rhs)
+{
+    for (size_t row{0}; row < Rows; ++row)
+    {
+        for (size_t col{0}; col < Cols; ++col)
+        {
+            lhs[row][col] -= rhs[row][col];
+        }
+    }
+}
+
+template<size_t Rows, size_t Cols>
+Matrix<Rows, Cols> operator*(const Matrix<Rows, Cols>& mat, const double scalar)
+{
+    Matrix<Rows, Cols> m{};
+    for (size_t row{0}; row < Rows; ++row)
+    {
+        for (size_t col{0}; col < Cols; ++col)
+        {
+            m[row][col] = mat[row][col] * scalar;
+        }
+    }
+    return m;
+}
+
+template<size_t Rows, size_t Cols>
+Matrix<Rows, Cols> operator*(const double scalar, const Matrix<Rows, Cols>& mat)
+{
     return mat * scalar;
 }
 
 template<size_t Rows, size_t Cols>
-void operator*=(Mat<Rows, Cols>& mat, const double scalar) {
-    for (auto i : std::views::iota(0uz, Rows)) {
-        for (auto j : std::views::iota(0uz, Cols)) {
-            mat[i][j] *= scalar;
+void operator*=(Matrix<Rows, Cols>& mat, const double scalar)
+{
+    for (size_t row{0}; row < Rows; ++row)
+    {
+        for (size_t col{0}; col < Cols; ++col)
+        {
+            mat[row][col] *= scalar;
         }
     }
 }
 
 template<size_t Rows, size_t Cols>
-Mat<Rows, Cols> operator/(const Mat<Rows, Cols>& mat, const double scalar) {
-    Mat<Rows, Cols> scaled{};
-    for (auto i : std::views::iota(0uz, Rows)) {
-        for (auto j : std::views::iota(0uz, Cols)) {
-            scaled[i][j] = mat[i][j] / scalar;
+Matrix<Rows, Cols> operator/(const Matrix<Rows, Cols>& mat, const double scalar)
+{
+    Matrix<Rows, Cols> m{};
+    for (size_t row{0}; row < Rows; ++row)
+    {
+        for (size_t col{0}; col < Cols; ++col)
+        {
+            m[row][col] = mat[row][col] / scalar;
         }
     }
-    return scaled;
+    return m;
 }
 
 template<size_t Rows, size_t Cols>
-void operator/=(Mat<Rows, Cols>& mat, const double scalar) {
-    for (auto i : std::views::iota(0uz, Rows)) {
-        for (auto j : std::views::iota(0uz, Cols)) {
-            mat[i][j] /= scalar;
+void operator/=(Matrix<Rows, Cols>& mat, const double scalar)
+{
+    for (size_t row{0}; row < Rows; ++row)
+    {
+        for (size_t col{0}; col < Cols; ++col)
+        {
+            mat[row][col] /= scalar;
         }
     }
 }
 
-// matrix multiplication
 template<size_t Rows, size_t Inner, size_t Cols>
-Mat<Rows, Cols> operator*(
-    const Mat<Rows, Inner>& lhs,
-    const Mat<Inner, Cols>& rhs) {
-
+Matrix<Rows, Cols> operator*(const Matrix<Rows, Inner>& lhs, const Matrix<Inner, Cols>& rhs)
+{
     /*
        Implementing this was trickier than I thought.
        It's helpful to think of indices `i` and `j` as the current 'destination' cells.
        `k` is used to match the correct pair of elements.
-        */
+    */
 
-    Mat<Rows, Cols> result{};
-
-    // First two loops for destination of `result`
-    for (auto i : std::views::iota(0uz, Rows)) {
-        for (auto j : std::views::iota(0uz, Cols)) {
-            // Third loop for calculating result[i][j]
+    Matrix<Rows, Cols> m{};
+    // First two loops for getting the destination of `result`
+    for (size_t row{0}; row < Rows; ++row)
+    {
+        for (size_t col{0}; col < Cols; ++col)
+        {
+            // Third loop for calculating m[row][col]
             double sum{0.0};
-            for (auto k : std::views::iota(0uz, Inner)) {
-                sum += lhs[i][k] * rhs[k][j];
+            for (size_t inner{0}; inner < Inner; ++inner)
+            {
+                sum += lhs[row][inner] * rhs[inner][col];
             }
-            result[i][j] = sum;
+            m[row][col] = sum;
         }
     }
-
-    return result;
+    return m;
 }
 
-// TODO: NEEDS TEST
+// NOTE: matrix-vector and vector-matrix multiplication operations will return a vector.
+// The matrix *transforms* the dimensional representation of a vector, thus the end result is always going to be a vector.
+
 template<size_t Rows, size_t Cols>
-Vec<Rows> operator*(const Mat<Rows, Cols>& mat, const Vec<Cols>& vec) {
-    Vec<Rows> result{};
-    for (auto i : std::views::iota(0uz, Rows)) {
-        for (auto j : std::views::iota(0uz, Cols)) {
-            result[i] += mat[i][j] * vec[j];
+Vector<Rows> operator*(const Matrix<Rows, Cols>& M, const Vector<Cols>& V)
+{
+    // matrix-vector multiplication
+    // (rows x cols) * (cols x 1) = (rows x 1)
+
+    Vector<Rows> v{};
+    for (size_t row{0}; row < Rows; ++row)
+    {
+        for (size_t col{0}; col < Cols; ++col)
+        {
+            v[row] += M[row][col] * V[col];
         }
     }
-    return result;
+    return v;
 }
 
-// TODO: NEEDS TEST
 template<size_t Rows, size_t Cols>
-Vec<Cols> operator*(const Vec<Rows>& vec, const Mat<Rows, Cols>& mat) {
-    Vec<Cols> result{};
-    for (auto i : std::views::iota(0uz, Cols)) {
-        for (auto j : std::views::iota(0uz, Rows)) {
-            result[i] += mat[j][i] * vec[j];
+Vector<Cols> operator*(const Vector<Rows>& V, const Matrix<Rows, Cols>& M)
+{
+    // vector-matrix multiplication
+    // (1 x rows) * (rows x cols) = (1 x cols)
+
+    Vector<Cols> v{};
+    for (size_t col{0}; col < Cols; ++col)
+    {
+        for (size_t row{0}; row < Rows; ++row)
+        {
+            v[col] += V[row] * M[row][col];
         }
     }
-    return result;
+    return v;
 }
+
+// TODO: matrix inverse (also needs test)
