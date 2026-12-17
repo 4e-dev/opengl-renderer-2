@@ -9,42 +9,6 @@
 #define STATIC_INLINE static inline
 #endif
 
-/*
-   Version 1.0 targets to implement.
-
-    Vec2 ─┐
-    Vec3 ─┼─ arithmetic (add, subtract, multiply, divide) [x]
-    Vec4 ─┘
-        ├─ dot                  [x]
-        ├─ length / normalize   [x]
-        ├─ distance             [x]
-        ├─ lerp                 [x]
-        ├─ cross                [ ]
-
-
-    Mat3 ─┐
-    Mat4 ─┼─ arithmetic
-        ├─ matrix multiplication
-        ├─ vector multiplication
-        ├─ transpose
-        ├─ determinant
-        ├─ inverse
-        ├─ cross
-
-    Mat4 ── translation
-        ├─ rotation
-        ├─ scale
-        ├─ perspective
-        ├─ orthographic
-        ├─ look_at
-
-    Utilities
-        ├─ radians / degrees
-        ├─ clamp
-        ├─ lerp
-        ├─ transform_point/vector
-*/
-
 #include <array>
 #include <cmath>
 #include <iomanip>
