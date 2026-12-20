@@ -7,12 +7,18 @@ Dependencies:
 * meson
 
 Building with Meson:
-meson setup build (only needs to be done once)
-meson compile -C build
-    * this generates the test binary as well
+```bash
+# only needs to be done once
+meson setup build
 
-Changing the Meson build file:
+# this generates the test binary as well
+meson compile -C build
+```
+
+```bash
+# reconfigure when the meson build file changes
 meson setup build --reconfigure
+```
 
 ## LSP - Creating a compile commands JSON
 ```bash
@@ -20,7 +26,7 @@ meson setup build --reconfigure
 cp build/compile_commands.json ../
 ```
 
-*OR*
+or
 
 ```bash
 # generate a compile_commands.json
